@@ -15,6 +15,7 @@ Scripts live in `scripts/`. Install what they need once: `pip install -r scripts
 | Health check plus a checklist for an existing blog | `sg_audit.py URL -o DECISIONS.md` | No |
 | Make the ticked fixes | `sg_apply.py DECISIONS.md --blog URL [--apply]` | Yes |
 | Publish notes (draft by default) | `sg_publish.py notes/ --blog URL [--publish]` | Yes |
+| Export a blog to an Obsidian vault | `sg_export.py URL vault/ [--with-ids] [--pages]` | No |
 
 ## 1. Set up the theme
 
@@ -30,7 +31,7 @@ The Blogger API cannot change a theme, so this part happens in the browser.
 |---|---|---|
 | Blog feed | Settings → Site feed → Allow blog feed | **Full**. Backlinks, search and the map read it |
 | Mobile theme | Theme → ▾ → Mobile settings | **Desktop**. The Save button moves up after picking Desktop; click it where it is now |
-| Comments | Settings → Comments → Comment location | Embedded |
+| Comments | Settings → Comments → Comment location | Embedded, or **Hide** to remove comments everywhere (many gardens do) |
 | Short addresses | Settings → Errors and redirects → Custom redirects | e.g. `/now` → `/2026/12/now.html` |
 | Pages in sidebar | Layout → Pages gadget → Edit | Tick each page to show. New pages are not added on their own |
 

@@ -1826,7 +1826,7 @@ body.sg-locked { overflow: hidden; }
                         <data:post.body/>
                       </div>
                     </div>
-                    <div class='an-comments' expr:data-blog-id='data:blog.blogId' expr:data-post-id='data:post.id'/>
+                    <b:if cond='data:post.allowComments'><div class='an-comments' expr:data-blog-id='data:blog.blogId' expr:data-open='data:post.allowNewComments' expr:data-post-id='data:post.id'/></b:if>
                   </div>
                 </b:loop>
               </b:if>
@@ -1917,7 +1917,7 @@ body.sg-locked { overflow: hidden; }
                         <data:post.body/>
                       </div>
                     </div>
-                    <div class='an-comments' expr:data-blog-id='data:blog.blogId' expr:data-post-id='data:post.id'/>
+                    <b:if cond='data:post.allowComments'><div class='an-comments' expr:data-blog-id='data:blog.blogId' expr:data-open='data:post.allowNewComments' expr:data-post-id='data:post.id'/></b:if>
                   </div>
                 </b:loop>
               </b:if>
@@ -3061,10 +3061,11 @@ body.sg-locked { overflow: hidden; }
   var pid=box.getAttribute('data-post-id'), bid=box.getAttribute('data-blog-id'); if(!pid||!bid) return;
   box.innerHTML='<h4 class="an-c-title">Comments</h4><ol class="an-c-list"></ol><div class="an-c-form"><button type="button" class="an-c-btn">Write a comment</button></div>';
   var fr=document.createElement('iframe'); fr.className='an-c-frame'; fr.title='Post a comment'; fr.setAttribute('frameborder','0'); fr.setAttribute('scrolling','no');
-  function openForm(){ var f=box.querySelector('.an-c-form'); if(fr.parentNode) return;
+  function openForm(){ var f=box.querySelector('.an-c-form'); if(!f||fr.parentNode) return;
     fr.src='https://www.blogger.com/comment/frame/'+bid+'?po='+pid+'&hl=en&saa=85391&origin='+encodeURIComponent(location.origin)+'&skin=contempo';
     f.innerHTML=''; f.appendChild(fr); f.classList.add('is-open'); }
-  box.querySelector('.an-c-btn').addEventListener('click',openForm);
+  if(box.getAttribute('data-open')==='false'){ var f0=box.querySelector('.an-c-form'); f0.parentNode.removeChild(f0); }
+  else box.querySelector('.an-c-btn').addEventListener('click',openForm);
   if(/^#comment-form/.test(location.hash)) openForm();
   window.addEventListener('message',function(e){
     if(!/blogger\.com$/.test((e.origin||'').replace(/:\d+$/,''))) return;
@@ -3197,7 +3198,7 @@ body.sg-locked { overflow: hidden; }
   });
   if (!section || !firstContent) return;
 
-  var HOST = location.host, KEY = 'sg-index-v2', STAGES = { seedling: '🌱 Seedling', budding: '🌿 Budding', evergreen: '🌳 Evergreen' };
+  var HOST = location.host, KEY = 'sg-index-v3', STAGES = { seedling: '🌱 Seedling', budding: '🌿 Budding', evergreen: '🌳 Evergreen' };
   var index = null, byPath = {}, byTitle = {}, contentCache = {}, current = 0;
   var blogTitle = ((document.querySelector('aside.sidebar .notes-title') || {}).textContent || document.title).trim();
   var isPhone = function () { return window.matchMedia('(max-width: 767px)').matches; };
@@ -3237,7 +3238,7 @@ body.sg-locked { overflow: hidden; }
         html.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, function (m, t) { wikis.push(t.trim().toLowerCase()); return m; });
         var text = plain(html).replace(/\[!\w+\]\s*/g, '').replace(/!?\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, t, l) { return l || t; });
         return { id: e.id.$t.split('post-')[1], path: path, title: e.title.$t, labels: (e.category || []).map(function (c) { return c.term; }),
-          pub: e.published.$t, upd: e.updated.$t, links: links, wikis: wikis, words: text ? text.split(' ').length : 0,
+          pub: e.published.$t, upd: e.updated.$t, c: (e.link || []).some(function (l) { return l.rel === 'replies'; }), links: links, wikis: wikis, words: text ? text.split(' ').length : 0,
           excerpt: text.slice(0, 240), text: text.slice(0, 8000) };
       }).filter(Boolean);
       var idx = { updated: updated, items: items };
@@ -3399,6 +3400,7 @@ body.sg-locked { overflow: hidden; }
     if (new Date(it.upd) - new Date(it.pub) > 864e5) bits.push('Tended ' + fmt(it.upd));
     if (it.words >= 40) bits.push(Math.max(1, Math.round(it.words / 220)) + ' min read');
     bits.forEach(function (b, i) { if (i || stage) meta.appendChild(el('span', 'sg-dot', '·')); meta.appendChild(el('span', '', b)); });
+    if (it.c !== false) {
     var chip = el('button', 'sg-chip'), chipText = el('span', '', 'Comment'); chip.type = 'button';
     chip.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'; chip.appendChild(chipText);
     chip.title = 'Go to comments';
@@ -3407,6 +3409,7 @@ body.sg-locked { overflow: hidden; }
     fetch('/feeds/' + it.id + '/comments/summary?alt=json&max-results=0').then(function (r) { return r.json(); }).then(function (d) {
       var n = +(((d.feed || {}).openSearch$totalResults || {}).$t || 0); chipText.textContent = n ? n + (n > 1 ? ' comments' : ' comment') : 'Comment';
     }).catch(function () {});
+    }
     title.parentNode.insertBefore(meta, title.nextSibling);
     enrich(body, 0);
     toc(body, meta);
@@ -3624,6 +3627,7 @@ body.sg-locked { overflow: hidden; }
   /* ---------- comments and ads inside panes ---------- */
   var BLOG = '';
   function paneComments(inner, it) {
+    if (it.c === false) return;
     var sec = el('section', 'sg-comments'), h = el('h4', '', 'Comments '), cnt = el('span', '', '…'), list = el('div', 'sg-comment-list');
     h.appendChild(cnt); sec.appendChild(h); sec.appendChild(list); inner.appendChild(sec);
     fetch('/feeds/' + it.id + '/comments/default?alt=json&max-results=100').then(function (r) { return r.json(); }).then(function (d) {

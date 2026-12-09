@@ -71,6 +71,8 @@ Pages (`/p/…`) appear in a **Pages** group above Labels, each with a page icon
 
 Every pane, including notes opened from links, has a **Comment** chip under the title that jumps to its comments. Comments sit under each note with a **Write a comment** button, so Blogger's comment box only loads when someone wants to write.
 
+Don't want comments? Most gardens don't. Set **Settings → Comments → Comment location** to **Hide** and the chip, the comments and the button disappear from every pane. To close one note only, use **Post settings → Comments** in the editor: *Don't allow, hide existing* removes everything for that note, *Don't allow, show existing* keeps old comments and drops the button.
+
 ## Writing in the garden
 
 Everything works in the normal Blogger editor.
@@ -165,6 +167,9 @@ The [`skills/sliding-garden`](skills/sliding-garden) folder lets Claude, Codex o
 | `sg_audit.py` | Checks your blog's settings and posts, and writes `DECISIONS.md` |
 | `sg_apply.py` | Makes the changes you ticked in `DECISIONS.md` (dry run by default) |
 | `sg_publish.py` | Turns Markdown notes into Blogger drafts or posts, and updates them later |
+| `sg_export.py` | Turns a blog back into an Obsidian vault |
+
+The [`example-vault`](example-vault) folder holds every note from the demo blog as Markdown, ready to open in Obsidian or publish as your own starting garden.
 
 ## Keyboard
 
@@ -203,7 +208,7 @@ If you use this theme, please keep the **"Theme by @muddassirhq"** link in the s
 ## Thanks to
 
 - [Andy Matuschak's working notes](https://notes.andymatuschak.org), for the sliding panes idea
-- [Sliding Panes for Obsidian](https://github.com/deathau/sliding-panes-obsidian)
+- [Sliding Panes for Obsidian](https://github.com/deathau/sliding-panes-obsidian) by deathau, the plugin that brought the layout to Obsidian, so loved that Obsidian 1.0 built it in as stacked tabs
 - [Maggie Appleton's digital gardeners list](https://github.com/MaggieAppleton/digital-gardeners)
 
 Contributions, issues and pull requests are welcome.
